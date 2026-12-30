@@ -1,19 +1,26 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Britt Michaelian Gallery</title>
   <style>
-    body { margin: 0; overflow: hidden; background: #f7f5f2; font-family: "Helvetica Neue", Arial, sans-serif; }
-    #info { position: absolute; top: 12px; left: 12px; color: #333; background: rgba(255,255,255,0.85); padding: 10px 14px; border-radius: 8px; font-size: 14px; z-index: 10; }
-    #blocker { position: absolute; inset: 0; background: rgba(247,245,242,0.92); display: flex; align-items: center; justify-content: center; z-index: 100; }
-    #instructions { text-align: center; max-width: 480px; color: #222; }
+    body { margin: 0; overflow: hidden; background: #f7f5f2; font-family: "Helvetica Neue", Arial, sans-serif; touch-action: none; }
+    #info { position: absolute; top: 12px; left: 12px; color: #333; background: rgba(255,255,255,0.9); padding: 8px 12px; border-radius: 8px; font-size: 14px; z-index: 10; }
+    #blocker { position: absolute; inset: 0; background: rgba(247,245,242,0.95); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    #instructions { text-align: center; max-width: 480px; color: #222; padding: 20px; }
     #instructions h1 { font-weight: 300; letter-spacing: 0.05em; }
-    button { margin-top: 16px; padding: 10px 24px; border: 1px solid #ccc; background: #fff; border-radius: 20px; cursor: pointer; font-size: 15px; }
+    button { margin-top: 16px; padding: 12px 28px; border: 1px solid #ccc; background: #fff; border-radius: 24px; cursor: pointer; font-size: 16px; }
+    #mobile-controls { display: none; position: absolute; bottom: 20px; left: 0; right: 0; z-index: 20; text-align: center; }
+    #mobile-controls button { margin: 6px; padding: 14px 20px; font-size: 18px; background: rgba(255,255,255,0.9); border-radius: 12px; }
+    @media (hover: none) and (pointer: coarse) {
+      #mobile-controls { display: block; }
+      #info { font-size: 13px; }
+    }
   </style>
 </head>
 <body>
-  <div id="info">Click to enter · WASD to move · Mouse to look · Esc to release</div>
+  <div id="info">Drag to look · Use buttons or WASD to move</div>
   <div id="blocker">
     <div id="instructions">
       <h1>Britt Michaelian</h1>
@@ -21,19 +28,24 @@
       <button id="start">Enter Gallery</button>
     </div>
   </div>
+  <div id="mobile-controls">
+    <button id="btn-forward">↑</button><br>
+    <button id="btn-left">←</button>
+    <button id="btn-right">→</button><br>
+    <button id="btn-back">↓</button>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/PointerLockControls.js"></script>
   <script>
     let camera, scene, renderer, controls;
-    const objects = [];
     let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
     let prevTime = performance.now();
     const velocity = new THREE.Vector3();
     const direction = new THREE.Vector3();
+    let isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-    // Artworks – dimensions in inches converted to feet (scale ≈ 1 unit = 1 foot)
-    // Place your images in an /images folder with these exact names, or replace the url strings with hosted links
+    // Artworks array (same as before — paths assume images/ folder)
     const artworks = [
       { url: "images/BRITT MICHAELIAN 36 x 36 LISTEN TO YOUR SOUL mixed media with reiki.PNG", w: 36, h: 36, title: "Listen to Your Soul" },
       { url: "images/BRITT MICHAELIAN 48 x 48 EARTH IS MY GUIDE - mixed media with reiki.PNG", w: 48, h: 48, title: "Earth Is My Guide" },
@@ -65,93 +77,84 @@
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       document.body.appendChild(renderer.domElement);
 
-      // Lights – soft organic white-cube feel
-      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-      scene.add(ambient);
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
       const dir = new THREE.DirectionalLight(0xfff8f0, 0.8);
       dir.position.set(10, 20, 10);
       dir.castShadow = true;
       scene.add(dir);
-      const hemi = new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.4);
-      scene.add(hemi);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.4));
 
       // Floor
-      const floorGeo = new THREE.PlaneGeometry(40, 40);
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0xf0ece6, roughness: 0.9 });
-      const floor = new THREE.Mesh(floorGeo, floorMat);
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 40),
+        new THREE.MeshStandardMaterial({ color: 0xf0ece6, roughness: 0.9 })
+      );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Room walls – slightly organic (soft corners via bevel or simple planes)
+      // Room
       const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.85 });
       const wallHeight = 12;
       const roomSize = 32;
 
-      // Back wall
       const back = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
       back.position.set(0, wallHeight/2, -roomSize/2);
       scene.add(back);
 
-      // Left & right walls
-      const sideGeo = new THREE.PlaneGeometry(roomSize, wallHeight);
-      const left = new THREE.Mesh(sideGeo, wallMat);
+      const left = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
       left.position.set(-roomSize/2, wallHeight/2, 0);
       left.rotation.y = Math.PI / 2;
       scene.add(left);
-      const right = new THREE.Mesh(sideGeo, wallMat);
+
+      const right = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
       right.position.set(roomSize/2, wallHeight/2, 0);
       right.rotation.y = -Math.PI / 2;
       scene.add(right);
 
-      // Entrance wall (front, with bio) – leave opening for entry
       const entranceWall = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
       entranceWall.position.set(0, wallHeight/2, roomSize/2 - 0.1);
       entranceWall.rotation.y = Math.PI;
       scene.add(entranceWall);
 
-      // Roof with circular oculus
+      // Roof with oculus
       const roofShape = new THREE.Shape();
       roofShape.moveTo(-roomSize/2, -roomSize/2);
       roofShape.lineTo(roomSize/2, -roomSize/2);
       roofShape.lineTo(roomSize/2, roomSize/2);
       roofShape.lineTo(-roomSize/2, roomSize/2);
-      roofShape.lineTo(-roomSize/2, -roomSize/2);
+      roofShape.closePath();
       const hole = new THREE.Path();
       hole.absarc(0, 0, 5.5, 0, Math.PI * 2, true);
       roofShape.holes.push(hole);
-      const roofGeo = new THREE.ShapeGeometry(roofShape);
-      const roof = new THREE.Mesh(roofGeo, wallMat);
+      const roof = new THREE.Mesh(new THREE.ShapeGeometry(roofShape), wallMat);
       roof.rotation.x = -Math.PI / 2;
       roof.position.y = wallHeight;
       scene.add(roof);
 
-      // Olive tree through the oculus
-      const trunkGeo = new THREE.CylinderGeometry(0.35, 0.55, 10, 12);
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5a45 });
-      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      // Olive tree
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35, 0.55, 10, 12),
+        new THREE.MeshStandardMaterial({ color: 0x6b5a45 })
+      );
       trunk.position.set(0, 5, 0);
       scene.add(trunk);
 
       const canopyMat = new THREE.MeshStandardMaterial({ color: 0x6a7d4a, roughness: 0.9 });
       for (let i = 0; i < 8; i++) {
-        const foliage = new THREE.Mesh(new THREE.SphereGeometry(1.8 + Math.random()*1.2, 10, 10), canopyMat);
-        foliage.position.set(
-          (Math.random()-0.5)*3,
-          9 + Math.random()*2.5,
-          (Math.random()-0.5)*3
-        );
+        const foliage = new THREE.Mesh(new THREE.SphereGeometry(1.6 + Math.random()*1.4, 10, 10), canopyMat);
+        foliage.position.set((Math.random()-0.5)*3.5, 9 + Math.random()*2.8, (Math.random()-0.5)*3.5);
         scene.add(foliage);
       }
 
-      // Bio text on entrance wall (using a canvas texture for clean modern type)
+      // Bio wall
       const bioCanvas = document.createElement("canvas");
-      bioCanvas.width = 1024;
-      bioCanvas.height = 1024;
+      bioCanvas.width = 1024; bioCanvas.height = 1024;
       const ctx = bioCanvas.getContext("2d");
       ctx.fillStyle = "#faf8f5";
       ctx.fillRect(0, 0, 1024, 1024);
@@ -159,36 +162,30 @@
       ctx.font = "42px Helvetica Neue, Arial, sans-serif";
       ctx.textAlign = "center";
       const bioLines = [
-        "Britt Michaelian",
-        "",
+        "Britt Michaelian", "",
         "Newport Beach artist creating contemporary",
         "circle paintings for residential, corporate,",
         "and wellness spaces. Inspired by Jungian",
         "psychology and the circle as a symbol of",
         "wholeness, the works function as visual",
-        "instruments for calm and presence.",
-        "",
+        "instruments for calm and presence.", "",
         "Each piece is accompanied by a guided",
         "meditation. Reiki Master with clinical training",
         "in art therapy and marriage and family therapy.",
         "Works held in private collections."
       ];
-      bioLines.forEach((line, i) => {
-        ctx.fillText(line, 512, 180 + i * 55);
-      });
-      const bioTex = new THREE.CanvasTexture(bioCanvas);
+      bioLines.forEach((line, i) => ctx.fillText(line, 512, 180 + i * 55));
       const bioPlane = new THREE.Mesh(
         new THREE.PlaneGeometry(10, 8),
-        new THREE.MeshBasicMaterial({ map: bioTex, transparent: true })
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas), transparent: true })
       );
       bioPlane.position.set(0, 6.5, roomSize/2 - 0.2);
       bioPlane.rotation.y = Math.PI;
       scene.add(bioPlane);
 
-      // Timeline wall (on left side)
+      // Timeline wall
       const timelineCanvas = document.createElement("canvas");
-      timelineCanvas.width = 1024;
-      timelineCanvas.height = 1400;
+      timelineCanvas.width = 1024; timelineCanvas.height = 1400;
       const tctx = timelineCanvas.getContext("2d");
       tctx.fillStyle = "#faf8f5";
       tctx.fillRect(0, 0, 1024, 1400);
@@ -196,20 +193,17 @@
       tctx.font = "36px Helvetica Neue, Arial, sans-serif";
       tctx.textAlign = "left";
       const timeline = [
-        "1973  Born",
-        "",
+        "1973  Born", "",
         "Education",
         "University of Southern California",
         "Otis College of Art & Design, Foundation",
         "School of the Art Institute of Chicago, BFA",
         "Notre Dame de Namur University",
-        "MA Art Therapy & Marriage and Family Therapy",
-        "",
+        "MA Art Therapy & Marriage and Family Therapy", "",
         "Hospital Work",
         "Expressive Arts Therapist",
         "California Pacific Medical Center practicum",
-        "Pediatric, oncology & heart-transplant units",
-        "",
+        "Pediatric, oncology & heart-transplant units", "",
         "Selected Shows",
         "Museum of Contemporary Art Santa Barbara",
         "Healing House series (Laguna, Beverly Hills,",
@@ -218,81 +212,103 @@
         "Manhattan Arts International invitations",
         "And others across the U.S."
       ];
-      timeline.forEach((line, i) => {
-        tctx.fillText(line, 60, 80 + i * 48);
-      });
-      const timelineTex = new THREE.CanvasTexture(timelineCanvas);
+      timeline.forEach((line, i) => tctx.fillText(line, 60, 80 + i * 48));
       const timelinePlane = new THREE.Mesh(
         new THREE.PlaneGeometry(8, 11),
-        new THREE.MeshBasicMaterial({ map: timelineTex })
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(timelineCanvas) })
       );
       timelinePlane.position.set(-roomSize/2 + 0.15, 6.5, -4);
       timelinePlane.rotation.y = Math.PI / 2;
       scene.add(timelinePlane);
 
-      // Place artworks on walls (no extra frames – images used as-is)
+      // Artworks
       const loader = new THREE.TextureLoader();
       const positions = generateWallPositions(artworks.length);
-
       artworks.forEach((art, i) => {
-        const scale = 0.0833; // inches to feet
-        const w = art.w * scale;
-        const h = art.h * scale;
-        const geo = new THREE.PlaneGeometry(w, h);
+        const scale = 0.0833;
+        const geo = new THREE.PlaneGeometry(art.w * scale, art.h * scale);
         loader.load(art.url, (tex) => {
-          const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
-          const mesh = new THREE.Mesh(geo, mat);
-          const pos = positions[i];
-          mesh.position.copy(pos.position);
-          mesh.rotation.y = pos.rotation;
-          mesh.castShadow = true;
+          const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+          mesh.position.copy(positions[i].position);
+          mesh.rotation.y = positions[i].rotation;
           scene.add(mesh);
         }, undefined, () => {
-          // fallback solid color if image missing
-          const mat = new THREE.MeshStandardMaterial({ color: 0xdddddd });
-          const mesh = new THREE.Mesh(geo, mat);
-          const pos = positions[i];
-          mesh.position.copy(pos.position);
-          mesh.rotation.y = pos.rotation;
+          const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xdddddd }));
+          mesh.position.copy(positions[i].position);
+          mesh.rotation.y = positions[i].rotation;
           scene.add(mesh);
         });
       });
 
+      // Controls
       controls = new THREE.PointerLockControls(camera, document.body);
       const blocker = document.getElementById("blocker");
-      document.getElementById("start").addEventListener("click", () => controls.lock());
+      document.getElementById("start").addEventListener("click", () => {
+        if (!isMobile) {
+          controls.lock();
+        }
+        blocker.style.display = "none";
+      });
       controls.addEventListener("lock", () => blocker.style.display = "none");
       controls.addEventListener("unlock", () => blocker.style.display = "flex");
 
+      // Desktop keyboard
       document.addEventListener("keydown", onKeyDown);
       document.addEventListener("keyup", onKeyUp);
+
+      // Mobile touch look
+      let touchStartX = 0, touchStartY = 0;
+      let lookSensitivity = 0.002;
+      renderer.domElement.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      renderer.domElement.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1 && blocker.style.display === "none") {
+          const dx = e.touches[0].clientX - touchStartX;
+          const dy = e.touches[0].clientY - touchStartY;
+          camera.rotation.y -= dx * lookSensitivity;
+          camera.rotation.x -= dy * lookSensitivity;
+          camera.rotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camera.rotation.x));
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      // Mobile movement buttons
+      const setMove = (dir, state) => {
+        if (dir === "forward") moveForward = state;
+        if (dir === "back") moveBackward = state;
+        if (dir === "left") moveLeft = state;
+        if (dir === "right") moveRight = state;
+      };
+      ["forward","back","left","right"].forEach(dir => {
+        const btn = document.getElementById("btn-" + dir);
+        if (btn) {
+          btn.addEventListener("touchstart", (e) => { e.preventDefault(); setMove(dir, true); });
+          btn.addEventListener("touchend", (e) => { e.preventDefault(); setMove(dir, false); });
+          btn.addEventListener("mousedown", () => setMove(dir, true));
+          btn.addEventListener("mouseup", () => setMove(dir, false));
+          btn.addEventListener("mouseleave", () => setMove(dir, false));
+        }
+      });
+
       window.addEventListener("resize", onWindowResize);
     }
 
     function generateWallPositions(count) {
-      // Simple distribution around the three main walls
       const positions = [];
       const spacing = 5.2;
-      // Back wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({
-          position: new THREE.Vector3(-10 + i * spacing, 6, -15.7),
-          rotation: 0
-        });
+        positions.push({ position: new THREE.Vector3(-10 + i * spacing, 6, -15.7), rotation: 0 });
       }
-      // Left wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({
-          position: new THREE.Vector3(-15.7, 6, -8 + i * spacing),
-          rotation: Math.PI / 2
-        });
+        positions.push({ position: new THREE.Vector3(-15.7, 6, -8 + i * spacing), rotation: Math.PI / 2 });
       }
-      // Right wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({
-          position: new THREE.Vector3(15.7, 6, 8 - i * spacing),
-          rotation: -Math.PI / 2
-        });
+        positions.push({ position: new THREE.Vector3(15.7, 6, 8 - i * spacing), rotation: -Math.PI / 2 });
       }
       return positions.slice(0, count);
     }
@@ -322,8 +338,8 @@
     function animate() {
       requestAnimationFrame(animate);
       const time = performance.now();
-      if (controls.isLocked) {
-        const delta = (time - prevTime) / 1000;
+      const delta = (time - prevTime) / 1000;
+      if (document.getElementById("blocker").style.display === "none") {
         velocity.x -= velocity.x * 10.0 * delta;
         velocity.z -= velocity.z * 10.0 * delta;
         direction.z = Number(moveForward) - Number(moveBackward);
