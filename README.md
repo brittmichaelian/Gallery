@@ -1,2 +1,0 @@
-# Gallery
-Art gallery embed
