@@ -45,26 +45,25 @@
     const direction = new THREE.Vector3();
     let isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-    // Artworks array (same as before — paths assume images/ folder)
     const artworks = [
-      { url: "images/BRITT MICHAELIAN 36 x 36 LISTEN TO YOUR SOUL mixed media with reiki.PNG", w: 36, h: 36, title: "Listen to Your Soul" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 EARTH IS MY GUIDE - mixed media with reiki.PNG", w: 48, h: 48, title: "Earth Is My Guide" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 FIND THE SOFTNESS. Mixed media with reiki.PNG", w: 48, h: 48, title: "Find the Softness" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 GOD WORKS THROUGH ME. Mixed media with reiki.PNG", w: 48, h: 48, title: "God Works Through Me" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 HEART CHAKRA mixed media with reiki.PNG", w: 48, h: 48, title: "Heart Chakra" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 I AM POWERFUL. Mixed media with reiki.PNG", w: 48, h: 48, title: "I Am Powerful" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 LOVE IS THE TRUTH mixed media with reiki.PNG", w: 48, h: 48, title: "Love Is the Truth" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 PORTAL TO PROSPERITY. Mixed media with reiki.PNG", w: 48, h: 48, title: "Portal to Prosperity" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 RELEASE THE HEAVY mixed media with reiki.PNG", w: 48, h: 48, title: "Release the Heavy" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 TAKE TIME TO WANDER. Mixed media with reiki.PNG", w: 48, h: 48, title: "Take Time to Wander" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 THANK YOU FOR THIS BREATH mixed media with reiki.PNG", w: 48, h: 48, title: "Thank You for This Breath" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 THE TRUTH IS INWARD mixed media with reiki.PNG", w: 48, h: 48, title: "The Truth Is Inward" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 THROAT AND SOLAR PLEXUS mixed media with reiki.PNG", w: 48, h: 48, title: "Throat and Solar Plexus" },
-      { url: "images/BRITT MICHAELIAN 48 x 48 TRUTH IS MY PEACE. Mixed media with reiki.PNG", w: 48, h: 48, title: "Truth Is My Peace" },
-      { url: "images/BRITT MICHAELIAN 48 x 60 I HAVE EVERYTHING I NEED. Mixed media with reiki.PNG", w: 48, h: 60, title: "I Have Everything I Need" },
-      { url: "images/BRITT MICHAELIAN 48 x 60 LET YOUR VISION GUIDE YOU. Mixed media with reiki.PNG", w: 48, h: 60, title: "Let Your Vision Guide You" },
-      { url: "images/BRITT MICHAELIAN 60 x 48 LOVE FILLS MY MIND. Mixed media with reiki.PNG", w: 60, h: 48, title: "Love Fills My Mind" },
-      { url: "images/BRITT MICHAELIAN 60 x 48 WE ARE FREE. WE ARE LIMITLESS. Mixed media with reiki.PNG", w: 60, h: 48, title: "We Are Free. We Are Limitless" }
+      { url: "images/BRITT MICHAELIAN 36 x 36 LISTEN TO YOUR SOUL mixed media with reiki.PNG", w: 36, h: 36 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 EARTH IS MY GUIDE - mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 FIND THE SOFTNESS. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 GOD WORKS THROUGH ME. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 HEART CHAKRA mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 I AM POWERFUL. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 LOVE IS THE TRUTH mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 PORTAL TO PROSPERITY. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 RELEASE THE HEAVY mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 TAKE TIME TO WANDER. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 THANK YOU FOR THIS BREATH mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 THE TRUTH IS INWARD mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 THROAT AND SOLAR PLEXUS mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 48 TRUTH IS MY PEACE. Mixed media with reiki.PNG", w: 48, h: 48 },
+      { url: "images/BRITT MICHAELIAN 48 x 60 I HAVE EVERYTHING I NEED. Mixed media with reiki.PNG", w: 48, h: 60 },
+      { url: "images/BRITT MICHAELIAN 48 x 60 LET YOUR VISION GUIDE YOU. Mixed media with reiki.PNG", w: 48, h: 60 },
+      { url: "images/BRITT MICHAELIAN 60 x 48 LOVE FILLS MY MIND. Mixed media with reiki.PNG", w: 60, h: 48 },
+      { url: "images/BRITT MICHAELIAN 60 x 48 WE ARE FREE. WE ARE LIMITLESS. Mixed media with reiki.PNG", w: 60, h: 48 }
     ];
 
     function init() {
@@ -73,7 +72,7 @@
       scene.fog = new THREE.Fog(0xf4f1ec, 40, 80);
 
       camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 5.5, 18);
+      camera.position.set(0, 5.5, 14);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -81,56 +80,56 @@
       renderer.shadowMap.enabled = true;
       document.body.appendChild(renderer.domElement);
 
-      // Lighting
-      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-      const dir = new THREE.DirectionalLight(0xfff8f0, 0.8);
-      dir.position.set(10, 20, 10);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dir = new THREE.DirectionalLight(0xfff8f0, 0.75);
+      dir.position.set(8, 18, 8);
       dir.castShadow = true;
       scene.add(dir);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.4));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.45));
 
       // Floor
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(40, 40),
+        new THREE.PlaneGeometry(36, 36),
         new THREE.MeshStandardMaterial({ color: 0xf0ece6, roughness: 0.9 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Room
+      // Room walls (slightly inset so art sits cleanly in front)
       const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.85 });
       const wallHeight = 12;
-      const roomSize = 32;
+      const roomHalf = 15.5;
 
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
-      back.position.set(0, wallHeight/2, -roomSize/2);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(32, wallHeight), wallMat);
+      back.position.set(0, wallHeight/2, -roomHalf);
       scene.add(back);
 
-      const left = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
-      left.position.set(-roomSize/2, wallHeight/2, 0);
+      const left = new THREE.Mesh(new THREE.PlaneGeometry(32, wallHeight), wallMat);
+      left.position.set(-roomHalf, wallHeight/2, 0);
       left.rotation.y = Math.PI / 2;
       scene.add(left);
 
-      const right = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
-      right.position.set(roomSize/2, wallHeight/2, 0);
+      const right = new THREE.Mesh(new THREE.PlaneGeometry(32, wallHeight), wallMat);
+      right.position.set(roomHalf, wallHeight/2, 0);
       right.rotation.y = -Math.PI / 2;
       scene.add(right);
 
-      const entranceWall = new THREE.Mesh(new THREE.PlaneGeometry(roomSize, wallHeight), wallMat);
-      entranceWall.position.set(0, wallHeight/2, roomSize/2 - 0.1);
+      // Entrance wall (front) — bio will sit in front of it
+      const entranceWall = new THREE.Mesh(new THREE.PlaneGeometry(32, wallHeight), wallMat);
+      entranceWall.position.set(0, wallHeight/2, roomHalf);
       entranceWall.rotation.y = Math.PI;
       scene.add(entranceWall);
 
-      // Roof with oculus
+      // Roof with circular oculus
       const roofShape = new THREE.Shape();
-      roofShape.moveTo(-roomSize/2, -roomSize/2);
-      roofShape.lineTo(roomSize/2, -roomSize/2);
-      roofShape.lineTo(roomSize/2, roomSize/2);
-      roofShape.lineTo(-roomSize/2, roomSize/2);
+      roofShape.moveTo(-16, -16);
+      roofShape.lineTo(16, -16);
+      roofShape.lineTo(16, 16);
+      roofShape.lineTo(-16, 16);
       roofShape.closePath();
       const hole = new THREE.Path();
-      hole.absarc(0, 0, 5.5, 0, Math.PI * 2, true);
+      hole.absarc(0, 0, 5.2, 0, Math.PI * 2, true);
       roofShape.holes.push(hole);
       const roof = new THREE.Mesh(new THREE.ShapeGeometry(roofShape), wallMat);
       roof.rotation.x = -Math.PI / 2;
@@ -139,27 +138,27 @@
 
       // Olive tree
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.55, 10, 12),
+        new THREE.CylinderGeometry(0.4, 0.6, 10, 12),
         new THREE.MeshStandardMaterial({ color: 0x6b5a45 })
       );
       trunk.position.set(0, 5, 0);
       scene.add(trunk);
 
       const canopyMat = new THREE.MeshStandardMaterial({ color: 0x6a7d4a, roughness: 0.9 });
-      for (let i = 0; i < 8; i++) {
-        const foliage = new THREE.Mesh(new THREE.SphereGeometry(1.6 + Math.random()*1.4, 10, 10), canopyMat);
-        foliage.position.set((Math.random()-0.5)*3.5, 9 + Math.random()*2.8, (Math.random()-0.5)*3.5);
+      for (let i = 0; i < 9; i++) {
+        const foliage = new THREE.Mesh(new THREE.SphereGeometry(1.5 + Math.random()*1.5, 10, 10), canopyMat);
+        foliage.position.set((Math.random()-0.5)*3.2, 9.2 + Math.random()*2.6, (Math.random()-0.5)*3.2);
         scene.add(foliage);
       }
 
-      // Bio wall
+      // Bio plane — placed clearly in front of the entrance wall
       const bioCanvas = document.createElement("canvas");
       bioCanvas.width = 1024; bioCanvas.height = 1024;
       const ctx = bioCanvas.getContext("2d");
       ctx.fillStyle = "#faf8f5";
       ctx.fillRect(0, 0, 1024, 1024);
       ctx.fillStyle = "#2c2c2c";
-      ctx.font = "42px Helvetica Neue, Arial, sans-serif";
+      ctx.font = "40px Helvetica Neue, Arial, sans-serif";
       ctx.textAlign = "center";
       const bioLines = [
         "Britt Michaelian", "",
@@ -174,23 +173,23 @@
         "in art therapy and marriage and family therapy.",
         "Works held in private collections."
       ];
-      bioLines.forEach((line, i) => ctx.fillText(line, 512, 180 + i * 55));
+      bioLines.forEach((line, i) => ctx.fillText(line, 512, 160 + i * 52));
       const bioPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(10, 8),
+        new THREE.PlaneGeometry(9.5, 7.5),
         new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas), transparent: true })
       );
-      bioPlane.position.set(0, 6.5, roomSize/2 - 0.2);
+      bioPlane.position.set(0, 6.2, roomHalf - 0.35);  // clearly in front of wall
       bioPlane.rotation.y = Math.PI;
       scene.add(bioPlane);
 
-      // Timeline wall
+      // Timeline plane — on left wall, slightly in front
       const timelineCanvas = document.createElement("canvas");
       timelineCanvas.width = 1024; timelineCanvas.height = 1400;
       const tctx = timelineCanvas.getContext("2d");
       tctx.fillStyle = "#faf8f5";
       tctx.fillRect(0, 0, 1024, 1400);
       tctx.fillStyle = "#222";
-      tctx.font = "36px Helvetica Neue, Arial, sans-serif";
+      tctx.font = "34px Helvetica Neue, Arial, sans-serif";
       tctx.textAlign = "left";
       const timeline = [
         "1973  Born", "",
@@ -212,16 +211,16 @@
         "Manhattan Arts International invitations",
         "And others across the U.S."
       ];
-      timeline.forEach((line, i) => tctx.fillText(line, 60, 80 + i * 48));
+      timeline.forEach((line, i) => tctx.fillText(line, 50, 70 + i * 46));
       const timelinePlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(8, 11),
+        new THREE.PlaneGeometry(7.8, 10.5),
         new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(timelineCanvas) })
       );
-      timelinePlane.position.set(-roomSize/2 + 0.15, 6.5, -4);
+      timelinePlane.position.set(-roomHalf + 0.35, 6.3, -2);  // in front of left wall
       timelinePlane.rotation.y = Math.PI / 2;
       scene.add(timelinePlane);
 
-      // Artworks
+      // Artworks — positioned slightly in front of each wall
       const loader = new THREE.TextureLoader();
       const positions = generateWallPositions(artworks.length);
       artworks.forEach((art, i) => {
@@ -244,21 +243,17 @@
       controls = new THREE.PointerLockControls(camera, document.body);
       const blocker = document.getElementById("blocker");
       document.getElementById("start").addEventListener("click", () => {
-        if (!isMobile) {
-          controls.lock();
-        }
+        if (!isMobile) controls.lock();
         blocker.style.display = "none";
       });
       controls.addEventListener("lock", () => blocker.style.display = "none");
       controls.addEventListener("unlock", () => blocker.style.display = "flex");
 
-      // Desktop keyboard
       document.addEventListener("keydown", onKeyDown);
       document.addEventListener("keyup", onKeyUp);
 
-      // Mobile touch look
+      // Touch look
       let touchStartX = 0, touchStartY = 0;
-      let lookSensitivity = 0.002;
       renderer.domElement.addEventListener("touchstart", (e) => {
         if (e.touches.length === 1) {
           touchStartX = e.touches[0].clientX;
@@ -269,15 +264,15 @@
         if (e.touches.length === 1 && blocker.style.display === "none") {
           const dx = e.touches[0].clientX - touchStartX;
           const dy = e.touches[0].clientY - touchStartY;
-          camera.rotation.y -= dx * lookSensitivity;
-          camera.rotation.x -= dy * lookSensitivity;
+          camera.rotation.y -= dx * 0.0022;
+          camera.rotation.x -= dy * 0.0022;
           camera.rotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camera.rotation.x));
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
         }
       }, { passive: true });
 
-      // Mobile movement buttons
+      // Mobile buttons
       const setMove = (dir, state) => {
         if (dir === "forward") moveForward = state;
         if (dir === "back") moveBackward = state;
@@ -300,15 +295,28 @@
 
     function generateWallPositions(count) {
       const positions = [];
-      const spacing = 5.2;
+      const spacing = 5.0;
+      const offset = 0.25; // slight offset so art sits in front of walls
+      // Back wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({ position: new THREE.Vector3(-10 + i * spacing, 6, -15.7), rotation: 0 });
+        positions.push({
+          position: new THREE.Vector3(-10 + i * spacing, 6, -15.5 + offset),
+          rotation: 0
+        });
       }
+      // Left wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({ position: new THREE.Vector3(-15.7, 6, -8 + i * spacing), rotation: Math.PI / 2 });
+        positions.push({
+          position: new THREE.Vector3(-15.5 + offset, 6, -7 + i * spacing),
+          rotation: Math.PI / 2
+        });
       }
+      // Right wall
       for (let i = 0; i < 6 && positions.length < count; i++) {
-        positions.push({ position: new THREE.Vector3(15.7, 6, 8 - i * spacing), rotation: -Math.PI / 2 });
+        positions.push({
+          position: new THREE.Vector3(15.5 - offset, 6, 7 - i * spacing),
+          rotation: -Math.PI / 2
+        });
       }
       return positions.slice(0, count);
     }
@@ -345,8 +353,8 @@
         direction.z = Number(moveForward) - Number(moveBackward);
         direction.x = Number(moveRight) - Number(moveLeft);
         direction.normalize();
-        if (moveForward || moveBackward) velocity.z -= direction.z * 40.0 * delta;
-        if (moveLeft || moveRight) velocity.x -= direction.x * 40.0 * delta;
+        if (moveForward || moveBackward) velocity.z -= direction.z * 35.0 * delta;
+        if (moveLeft || moveRight) velocity.x -= direction.x * 35.0 * delta;
         controls.moveRight(-velocity.x * delta);
         controls.moveForward(-velocity.z * delta);
       }
@@ -359,4 +367,3 @@
   </script>
 </body>
 </html>
-
