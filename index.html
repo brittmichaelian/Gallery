@@ -95,7 +95,7 @@
       scene.fog = new THREE.Fog(0xf5f3f0, 28, 55);
 
       camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 80);
-      camera.position.set(0, 5.2, 10); // Start inside, looking toward back wall
+      camera.position.set(0, 5.2, 10);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -113,13 +113,11 @@
       key.shadow.mapSize.set(1024, 1024);
       scene.add(key);
 
-      // Floor
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ map: createOakFloorTexture(), roughness: 0.62 }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Cube gallery
       const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.72 });
       const h = 11;
       const half = 16;
@@ -146,7 +144,7 @@
       ceiling.position.y = h;
       scene.add(ceiling);
 
-      // Bio on back wall
+      // Bio
       const bioCanvas = document.createElement("canvas");
       bioCanvas.width = 1024; bioCanvas.height = 1600;
       const bctx = bioCanvas.getContext("2d");
@@ -158,7 +156,6 @@
       bctx.fillText("BRITT MICHAELIAN", 512, 80);
       bctx.font = "26px Helvetica Neue, Arial";
       bctx.fillText("Frequency Artist + Reiki Master", 512, 135);
-
       bctx.font = "22px Helvetica Neue, Arial";
       bctx.textAlign = "left";
       const bioText = `Newport Beach artist Britt Michaelian creates contemporary circle paintings that function as contemplative anchors in private residences, corporate offices, hospitality spaces, and wellness environments. Inspired by Jungian psychology, the circle is treated as a representation of wholeness. Collectors report that the works serve as visual instruments for regulating attention during stress, returning the viewer to measured calm and presence so that each person can more readily access a sense of integration. The paintings are conceived for spaces where design and atmosphere are considered integral to daily life.
@@ -166,7 +163,6 @@
 Each work is accompanied by a guided meditation that extends the practice of attention beyond the wall. The studio process incorporates 528 Hz tuning forks, powdered mineral pigments, and Reiki. A Usui and Karuna Ki Reiki Master, Michaelian holds a BFA from the School of the Art Institute of Chicago and master’s degrees in Art Therapy and Marriage and Family Therapy. She previously worked as an expressive arts therapist with pediatric, oncology, and heart-transplant patients, experience that informs the emotional precision of the paintings.
 
 Works are held in private collections worldwide and have been exhibited across the United States, including at the Museum of Contemporary Art Santa Barbara. Michaelian founded Healing House, an annual art and wellness gathering organized around her 7 Daily Healing Practices, a framework for personal creativity, empowerment, and restoration. The gatherings and the work have been covered in Whitehot Magazine of Contemporary Art, Modern Luxury, LA Times, MSN, and more.`;
-
       let yPos = 190;
       bioText.split("\n").forEach(line => {
         const words = line.split(" ");
@@ -182,56 +178,49 @@ Works are held in private collections worldwide and have been exhibited across t
         bctx.fillText(current, 80, yPos);
         yPos += 42;
       });
-
       bctx.textAlign = "center";
       bctx.font = "italic 24px Helvetica Neue, Arial";
       bctx.fillText("When we heal ourselves, we heal the world.", 512, yPos + 25);
       bctx.fillText("Welcome to your healing journey.", 512, yPos + 65);
-
-      const bioPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(7.2, 10.2),
-        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas) })
-      );
+      const bioPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 10.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas) }));
       bioPlane.position.set(0, 5.7, -half + 0.12);
       scene.add(bioPlane);
 
-      // Artworks with white oak floater frames
       const loader = new THREE.TextureLoader();
       const positions = generatePositions(artworks.length);
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd0, roughness: 0.55 }); // white oak
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd0, roughness: 0.55 });
 
       artworks.forEach((art, i) => {
         const scale = 0.0833;
         const artW = art.w * scale;
         const artH = art.h * scale;
-        const frameSide = 0.16; // ~2 inches
+        const frameSide = 0.15;
 
         loader.load(art.url, tex => {
+          // Frame first (behind)
+          const frameGeo = new THREE.BoxGeometry(artW + frameSide * 2, artH + frameSide * 2, 0.12);
+          const frame = new THREE.Mesh(frameGeo, frameMat);
+          frame.position.copy(positions[i].pos);
+          frame.rotation.y = positions[i].rot;
+          scene.add(frame);
+
+          // Artwork clearly in front of the frame
           const artMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(artW, artH),
             new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
           );
           artMesh.position.copy(positions[i].pos);
           artMesh.rotation.y = positions[i].rot;
-          // Slight offset so painting sits in front of frame
-          if (positions[i].rot === 0) artMesh.position.z += 0.06;
-          else if (positions[i].rot === Math.PI / 2) artMesh.position.x += 0.06;
-          else artMesh.position.x -= 0.06;
+          // Push artwork forward relative to its wall
+          const forward = 0.08;
+          if (positions[i].rot === 0) artMesh.position.z += forward;
+          else if (positions[i].rot === Math.PI / 2) artMesh.position.x += forward;
+          else artMesh.position.x -= forward;
           scene.add(artMesh);
 
-          // White oak floater frame sides
-          const frameDepth = 0.1;
-          const frameGeo = new THREE.BoxGeometry(artW + frameSide * 2, artH + frameSide * 2, frameDepth);
-          const frame = new THREE.Mesh(frameGeo, frameMat);
-          frame.position.copy(artMesh.position);
-          frame.rotation.y = positions[i].rot;
-          if (positions[i].rot === 0) frame.position.z -= 0.04;
-          else if (positions[i].rot === Math.PI / 2) frame.position.x -= 0.04;
-          else frame.position.x += 0.04;
-          frame.castShadow = true;
-          scene.add(frame);
-
           addPlaque(art, positions[i], artW);
+        }, undefined, (err) => {
+          console.warn("Failed to load", art.url, err);
         });
       });
 
@@ -300,25 +289,20 @@ Works are held in private collections worldwide and have been exhibited across t
 
     function generatePositions(n) {
       const p = [];
-      const cornerGap = 4;
-      const bioGap = 4;
       const bioHalf = 3.8;
-      const usable = 16 - cornerGap; // half-room minus corner clearance
-
-      // Back wall — two pieces on each side of bio
-      p.push({ pos: new THREE.Vector3(-(bioHalf + bioGap + 2.2), 5.5, -15.85), rot: 0 });
-      p.push({ pos: new THREE.Vector3(bioHalf + bioGap + 2.2, 5.5, -15.85), rot: 0 });
-      p.push({ pos: new THREE.Vector3(-(bioHalf + bioGap + 6.5), 5.5, -15.85), rot: 0 });
-      p.push({ pos: new THREE.Vector3(bioHalf + bioGap + 6.5, 5.5, -15.85), rot: 0 });
-
+      const gap = 4;
+      // Back wall sides of bio
+      p.push({ pos: new THREE.Vector3(-(bioHalf + gap + 2), 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(bioHalf + gap + 2, 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(-(bioHalf + gap + 6.2), 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(bioHalf + gap + 6.2, 5.5, -15.85), rot: 0 });
       // Left wall
-      const leftStart = -usable + 2;
       for (let i = 0; i < 5 && p.length < n; i++) {
-        p.push({ pos: new THREE.Vector3(-15.85, 5.5, leftStart + i * 5.8), rot: Math.PI / 2 });
+        p.push({ pos: new THREE.Vector3(-15.85, 5.5, -8 + i * 5.6), rot: Math.PI / 2 });
       }
       // Right wall
       for (let i = 0; i < 5 && p.length < n; i++) {
-        p.push({ pos: new THREE.Vector3(15.85, 5.5, usable - 2 - i * 5.8), rot: -Math.PI / 2 });
+        p.push({ pos: new THREE.Vector3(15.85, 5.5, 8 - i * 5.6), rot: -Math.PI / 2 });
       }
       return p.slice(0, n);
     }
