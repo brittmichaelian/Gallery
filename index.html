@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Britt Michaelian Art Gallery</title>
   <style>
-    body { margin: 0; overflow: hidden; background: #c8c4bc; font-family: "Helvetica Neue", Arial, sans-serif; touch-action: none; }
+    body { margin: 0; overflow: hidden; background: #f4f2ef; font-family: "Helvetica Neue", Arial, sans-serif; touch-action: none; }
     #info { position: absolute; top: 16px; left: 16px; color: #333; background: rgba(255,255,255,0.94); padding: 10px 14px; border-radius: 8px; font-size: 14px; z-index: 10; }
-    #blocker { position: absolute; inset: 0; background: rgba(200,196,188,0.95); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    #blocker { position: absolute; inset: 0; background: rgba(244,242,239,0.96); display: flex; align-items: center; justify-content: center; z-index: 100; }
     #instructions { text-align: center; max-width: 480px; color: #222; padding: 24px; }
-    #instructions h1 { font-weight: 300; letter-spacing: 0.12em; font-size: 26px; }
+    #instructions h1 { font-weight: 300; letter-spacing: 0.1em; font-size: 26px; }
     button { margin-top: 18px; padding: 12px 28px; border: 1px solid #ddd; background: #fff; border-radius: 24px; cursor: pointer; font-size: 16px; }
     #mobile-controls { display: none; position: absolute; bottom: 24px; left: 0; right: 0; z-index: 20; text-align: center; }
     #mobile-controls button { margin: 8px; padding: 16px 22px; font-size: 20px; background: rgba(255,255,255,0.96); border-radius: 14px; }
@@ -17,12 +17,11 @@
   </style>
 </head>
 <body>
-  <div id="info">Drag to look · Buttons or WASD to move · Walk through the doorway</div>
+  <div id="info">Drag to look · Buttons or WASD to move</div>
   <div id="blocker">
     <div id="instructions">
-      <h1>Britt Michaelian Art Gallery</h1>
-      <p>Walk in from the street</p>
-      <button id="start">Enter</button>
+      <h1>Welcome to your healing journey</h1>
+      <button id="start">Enter Gallery</button>
     </div>
   </div>
   <div id="mobile-controls">
@@ -41,8 +40,6 @@
     const velocity = new THREE.Vector3();
     const direction = new THREE.Vector3();
     const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    let audioCtx, oscillators = [], gainNode;
-    let soundStarted = false;
 
     const artworks = [
       { url: "images/BRITT MICHAELIAN 36 x 36 LISTEN TO YOUR SOUL mixed media with reiki.PNG", w: 36, h: 36, title: "Listen to Your Soul", medium: "Mixed media with reiki" },
@@ -65,32 +62,6 @@
       { url: "images/BRITT MICHAELIAN 60 x 48 WE ARE FREE. WE ARE LIMITLESS. Mixed media with reiki.PNG", w: 60, h: 48, title: "We Are Free. We Are Limitless", medium: "Mixed media with reiki" }
     ];
 
-    function startSoundBath() {
-      if (soundStarted) return;
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        gainNode = audioCtx.createGain();
-        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 3);
-        gainNode.connect(audioCtx.destination);
-
-        // Layered crystal-bowl style tones (lower, calmer frequencies)
-        const freqs = [174, 285, 396, 417];
-        freqs.forEach(freq => {
-          const osc = audioCtx.createOscillator();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          const oscGain = audioCtx.createGain();
-          oscGain.gain.value = 0.25;
-          osc.connect(oscGain);
-          oscGain.connect(gainNode);
-          osc.start();
-          oscillators.push(osc);
-        });
-        soundStarted = true;
-      } catch (e) {}
-    }
-
     function createOakFloorTexture() {
       const c = document.createElement("canvas");
       c.width = 1024; c.height = 1024;
@@ -99,14 +70,14 @@
       ctx.fillRect(0, 0, 1024, 1024);
       for (let i = 0; i < 14; i++) {
         const y = i * 73;
-        const shade = 0.94 + Math.random() * 0.08;
+        const shade = 0.95 + Math.random() * 0.07;
         ctx.fillStyle = `rgb(${Math.floor(232*shade)},${Math.floor(223*shade)},${Math.floor(208*shade)})`;
         ctx.fillRect(0, y, 1024, 70);
-        ctx.strokeStyle = "rgba(170,150,120,0.2)";
+        ctx.strokeStyle = "rgba(170,150,120,0.18)";
         ctx.beginPath();
-        for (let x = 0; x <= 1024; x += 6) ctx.lineTo(x, y + 20 + Math.sin(x * 0.04 + i) * 3);
+        for (let x = 0; x <= 1024; x += 6) ctx.lineTo(x, y + 18 + Math.sin(x * 0.035 + i) * 2.5);
         ctx.stroke();
-        ctx.strokeStyle = "rgba(150,130,100,0.4)";
+        ctx.strokeStyle = "rgba(150,130,100,0.35)";
         ctx.beginPath();
         ctx.moveTo(0, y + 70);
         ctx.lineTo(1024, y + 70);
@@ -114,17 +85,17 @@
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4.5, 4.5);
+      tex.repeat.set(4, 4);
       return tex;
     }
 
     function init() {
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xc8c4bc);
-      scene.fog = new THREE.Fog(0xc8c4bc, 38, 80);
+      scene.background = new THREE.Color(0xf5f3f0);
+      scene.fog = new THREE.Fog(0xf5f3f0, 28, 55);
 
-      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 5.0, 24);
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 80);
+      camera.position.set(0, 5.2, 10); // Start inside, looking toward back wall
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -133,102 +104,60 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       document.body.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.42));
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xd0ccc4, 0.26));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4de, 0.3));
 
-      const key = new THREE.DirectionalLight(0xfff8f2, 0.58);
-      key.position.set(4, 16, 10);
+      const key = new THREE.DirectionalLight(0xfffaf6, 0.55);
+      key.position.set(2, 14, 6);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       scene.add(key);
 
-      // Street & sidewalk
-      const street = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), new THREE.MeshStandardMaterial({ color: 0x7a7670, roughness: 0.92 }));
-      street.rotation.x = -Math.PI / 2;
-      street.position.set(0, 0, 30);
-      scene.add(street);
-
-      const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(20, 5), new THREE.MeshStandardMaterial({ color: 0xc0bcb4, roughness: 0.88 }));
-      sidewalk.rotation.x = -Math.PI / 2;
-      sidewalk.position.set(0, 0.01, 17);
-      scene.add(sidewalk);
-
-      // Oak floor
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: createOakFloorTexture(), roughness: 0.65 }));
+      // Floor
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ map: createOakFloorTexture(), roughness: 0.62 }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Facade & doorway
-      const facade = new THREE.Mesh(new THREE.BoxGeometry(14, 11, 0.5), new THREE.MeshStandardMaterial({ color: 0xf4f2ef, roughness: 0.68 }));
-      facade.position.set(0, 5.5, 14.2);
-      scene.add(facade);
-
-      const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.35, 7.5, 0.45), new THREE.MeshStandardMaterial({ color: 0x2a2a2a }));
-      doorFrameLeft.position.set(-1.4, 3.8, 13.9);
-      scene.add(doorFrameLeft);
-      const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.35, 7.5, 0.45), new THREE.MeshStandardMaterial({ color: 0x2a2a2a }));
-      doorFrameRight.position.set(1.4, 3.8, 13.9);
-      scene.add(doorFrameRight);
-      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.35, 0.45), new THREE.MeshStandardMaterial({ color: 0x2a2a2a }));
-      doorFrameTop.position.set(0, 7.6, 13.9);
-      scene.add(doorFrameTop);
-
-      // Sign
-      const signCanvas = document.createElement("canvas");
-      signCanvas.width = 1024; signCanvas.height = 180;
-      const sctx = signCanvas.getContext("2d");
-      sctx.fillStyle = "#111";
-      sctx.fillRect(0, 0, 1024, 180);
-      sctx.fillStyle = "#fff";
-      sctx.font = "bold 50px Helvetica Neue, Arial";
-      sctx.textAlign = "center";
-      sctx.fillText("BRITT MICHAELIAN", 512, 75);
-      sctx.font = "28px Helvetica Neue, Arial";
-      sctx.fillText("ART GALLERY", 512, 130);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) }));
-      sign.position.set(0, 9.4, 13.8);
-      scene.add(sign);
-
-      // Cube gallery walls
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.74 });
+      // Cube gallery
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.72 });
       const h = 11;
-      const half = 14;
+      const half = 16;
 
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(28, h), wallMat);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(32, h), wallMat);
       back.position.set(0, h/2, -half);
       back.receiveShadow = true;
       scene.add(back);
 
-      const left = new THREE.Mesh(new THREE.PlaneGeometry(28, h), wallMat);
+      const left = new THREE.Mesh(new THREE.PlaneGeometry(32, h), wallMat);
       left.position.set(-half, h/2, 0);
       left.rotation.y = Math.PI / 2;
       left.receiveShadow = true;
       scene.add(left);
 
-      const right = new THREE.Mesh(new THREE.PlaneGeometry(28, h), wallMat);
+      const right = new THREE.Mesh(new THREE.PlaneGeometry(32, h), wallMat);
       right.position.set(half, h/2, 0);
       right.rotation.y = -Math.PI / 2;
       right.receiveShadow = true;
       scene.add(right);
 
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), new THREE.MeshStandardMaterial({ color: 0xf6f5f3, roughness: 0.88 }));
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), new THREE.MeshStandardMaterial({ color: 0xf7f6f4, roughness: 0.85 }));
       ceiling.rotation.x = Math.PI / 2;
       ceiling.position.y = h;
       scene.add(ceiling);
 
-      // Bio on back wall — centered, facing entrance
+      // Bio on back wall
       const bioCanvas = document.createElement("canvas");
       bioCanvas.width = 1024; bioCanvas.height = 1600;
       const bctx = bioCanvas.getContext("2d");
       bctx.fillStyle = "#faf9f7";
       bctx.fillRect(0, 0, 1024, 1600);
       bctx.fillStyle = "#1a1a1a";
-      bctx.font = "bold 46px Helvetica Neue, Arial";
+      bctx.font = "bold 44px Helvetica Neue, Arial";
       bctx.textAlign = "center";
-      bctx.fillText("BRITT MICHAELIAN", 512, 85);
+      bctx.fillText("BRITT MICHAELIAN", 512, 80);
       bctx.font = "26px Helvetica Neue, Arial";
-      bctx.fillText("Frequency Artist + Reiki Master", 512, 140);
+      bctx.fillText("Frequency Artist + Reiki Master", 512, 135);
 
       bctx.font = "22px Helvetica Neue, Arial";
       bctx.textAlign = "left";
@@ -238,68 +167,67 @@ Each work is accompanied by a guided meditation that extends the practice of att
 
 Works are held in private collections worldwide and have been exhibited across the United States, including at the Museum of Contemporary Art Santa Barbara. Michaelian founded Healing House, an annual art and wellness gathering organized around her 7 Daily Healing Practices, a framework for personal creativity, empowerment, and restoration. The gatherings and the work have been covered in Whitehot Magazine of Contemporary Art, Modern Luxury, LA Times, MSN, and more.`;
 
-      let yPos = 200;
+      let yPos = 190;
       bioText.split("\n").forEach(line => {
         const words = line.split(" ");
         let current = "";
         words.forEach(word => {
           const test = current + word + " ";
-          if (bctx.measureText(test).width > 880) {
-            bctx.fillText(current, 70, yPos);
+          if (bctx.measureText(test).width > 860) {
+            bctx.fillText(current, 80, yPos);
             yPos += 30;
             current = word + " ";
           } else current = test;
         });
-        bctx.fillText(current, 70, yPos);
+        bctx.fillText(current, 80, yPos);
         yPos += 42;
       });
 
       bctx.textAlign = "center";
       bctx.font = "italic 24px Helvetica Neue, Arial";
-      bctx.fillText("When we heal ourselves, we heal the world.", 512, yPos + 30);
-      bctx.fillText("Welcome to your healing journey.", 512, yPos + 70);
+      bctx.fillText("When we heal ourselves, we heal the world.", 512, yPos + 25);
+      bctx.fillText("Welcome to your healing journey.", 512, yPos + 65);
 
       const bioPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(7.5, 10.5),
+        new THREE.PlaneGeometry(7.2, 10.2),
         new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas) })
       );
-      bioPlane.position.set(0, 5.8, -half + 0.15);
-      bioPlane.rotation.y = 0;
+      bioPlane.position.set(0, 5.7, -half + 0.12);
       scene.add(bioPlane);
 
-      // Artworks with 2" frames
+      // Artworks with white oak floater frames
       const loader = new THREE.TextureLoader();
       const positions = generatePositions(artworks.length);
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, roughness: 0.4, metalness: 0.1 });
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd0, roughness: 0.55 }); // white oak
 
       artworks.forEach((art, i) => {
-        const scale = 0.0833; // 1 inch = 0.0833 feet approx
+        const scale = 0.0833;
         const artW = art.w * scale;
         const artH = art.h * scale;
-        const frameThickness = 2 * scale; // 2 inches
+        const frameSide = 0.16; // ~2 inches
 
         loader.load(art.url, tex => {
-          // Painting plane
           const artMesh = new THREE.Mesh(
             new THREE.PlaneGeometry(artW, artH),
-            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.52 })
+            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
           );
           artMesh.position.copy(positions[i].pos);
           artMesh.rotation.y = positions[i].rot;
-          artMesh.position.z += positions[i].rot === 0 ? 0.08 : 0;
-          artMesh.position.x += positions[i].rot === Math.PI / 2 ? 0.08 : (positions[i].rot === -Math.PI / 2 ? -0.08 : 0);
+          // Slight offset so painting sits in front of frame
+          if (positions[i].rot === 0) artMesh.position.z += 0.06;
+          else if (positions[i].rot === Math.PI / 2) artMesh.position.x += 0.06;
+          else artMesh.position.x -= 0.06;
           scene.add(artMesh);
 
-          // Simple 3D frame (box around the painting)
-          const frameDepth = 0.12;
-          const frameGeo = new THREE.BoxGeometry(artW + frameThickness * 2, artH + frameThickness * 2, frameDepth);
+          // White oak floater frame sides
+          const frameDepth = 0.1;
+          const frameGeo = new THREE.BoxGeometry(artW + frameSide * 2, artH + frameSide * 2, frameDepth);
           const frame = new THREE.Mesh(frameGeo, frameMat);
           frame.position.copy(artMesh.position);
           frame.rotation.y = positions[i].rot;
-          // Offset frame slightly behind the painting plane
-          if (positions[i].rot === 0) frame.position.z -= frameDepth / 2 + 0.01;
-          else if (positions[i].rot === Math.PI / 2) frame.position.x -= frameDepth / 2 + 0.01;
-          else frame.position.x += frameDepth / 2 + 0.01;
+          if (positions[i].rot === 0) frame.position.z -= 0.04;
+          else if (positions[i].rot === Math.PI / 2) frame.position.x -= 0.04;
+          else frame.position.x += 0.04;
           frame.castShadow = true;
           scene.add(frame);
 
@@ -312,9 +240,8 @@ Works are held in private collections worldwide and have been exhibited across t
       document.getElementById("start").addEventListener("click", () => {
         if (!isMobile) controls.lock();
         blocker.style.display = "none";
-        startSoundBath();
       });
-      controls.addEventListener("lock", () => { blocker.style.display = "none"; startSoundBath(); });
+      controls.addEventListener("lock", () => blocker.style.display = "none");
       controls.addEventListener("unlock", () => blocker.style.display = "flex");
 
       document.addEventListener("keydown", onKeyDown);
@@ -326,9 +253,9 @@ Works are held in private collections worldwide and have been exhibited across t
         if (e.touches.length === 1 && blocker.style.display === "none") {
           const dx = e.touches[0].clientX - sx;
           const dy = e.touches[0].clientY - sy;
-          camera.rotation.y -= dx * 0.0014;
-          camera.rotation.x -= dy * 0.0014;
-          camera.rotation.x = Math.max(-0.95, Math.min(0.95, camera.rotation.x));
+          camera.rotation.y -= dx * 0.0013;
+          camera.rotation.x -= dy * 0.0013;
+          camera.rotation.x = Math.max(-0.9, Math.min(0.9, camera.rotation.x));
           sx = e.touches[0].clientX; sy = e.touches[0].clientY;
         }
       }, { passive: true });
@@ -355,39 +282,43 @@ Works are held in private collections worldwide and have been exhibited across t
 
     function addPlaque(art, posData, artW) {
       const canvas = document.createElement("canvas");
-      canvas.width = 460; canvas.height = 240;
+      canvas.width = 440; canvas.height = 220;
       const c = canvas.getContext("2d");
       c.fillStyle = "#f7f6f4";
-      c.fillRect(0, 0, 460, 240);
+      c.fillRect(0, 0, 440, 220);
       c.fillStyle = "#333";
-      c.font = "17px Helvetica Neue, Arial";
+      c.font = "16px Helvetica Neue, Arial";
       c.textAlign = "left";
-      ["Britt Michaelian", art.title, art.medium, art.w + " × " + art.h + " inches", "", "email britt@brittmichaelian.com", "for availability and pricing info"].forEach((line, idx) => c.fillText(line, 16, 28 + idx * 26));
-      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
-      const offset = artW / 2 + 0.9;
-      if (posData.rot === 0) plaque.position.set(posData.pos.x + offset, posData.pos.y - 1.15, posData.pos.z + 0.05);
-      else if (posData.rot === Math.PI / 2) { plaque.position.set(posData.pos.x + 0.05, posData.pos.y - 1.15, posData.pos.z - offset); plaque.rotation.y = Math.PI / 2; }
-      else { plaque.position.set(posData.pos.x - 0.05, posData.pos.y - 1.15, posData.pos.z + offset); plaque.rotation.y = -Math.PI / 2; }
+      ["Britt Michaelian", art.title, art.medium, art.w + " × " + art.h + " inches", "", "email britt@brittmichaelian.com", "for availability and pricing info"].forEach((line, idx) => c.fillText(line, 14, 26 + idx * 24));
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.62), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
+      const offset = artW / 2 + 0.85;
+      if (posData.rot === 0) plaque.position.set(posData.pos.x + offset, posData.pos.y - 1.1, posData.pos.z + 0.04);
+      else if (posData.rot === Math.PI / 2) { plaque.position.set(posData.pos.x + 0.04, posData.pos.y - 1.1, posData.pos.z - offset); plaque.rotation.y = Math.PI / 2; }
+      else { plaque.position.set(posData.pos.x - 0.04, posData.pos.y - 1.1, posData.pos.z + offset); plaque.rotation.y = -Math.PI / 2; }
       scene.add(plaque);
     }
 
     function generatePositions(n) {
       const p = [];
-      const bioHalfWidth = 4.2; // approximate half-width of bio panel in feet
-      const gap = 4; // 4 feet separation
-      const step = 6.8;
+      const cornerGap = 4;
+      const bioGap = 4;
+      const bioHalf = 3.8;
+      const usable = 16 - cornerGap; // half-room minus corner clearance
 
-      // Back wall — paintings on either side of bio
-      p.push({ pos: new THREE.Vector3(-(bioHalfWidth + gap + 2.5), 5.4, -13.85), rot: 0 });
-      p.push({ pos: new THREE.Vector3(bioHalfWidth + gap + 2.5, 5.4, -13.85), rot: 0 });
+      // Back wall — two pieces on each side of bio
+      p.push({ pos: new THREE.Vector3(-(bioHalf + bioGap + 2.2), 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(bioHalf + bioGap + 2.2, 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(-(bioHalf + bioGap + 6.5), 5.5, -15.85), rot: 0 });
+      p.push({ pos: new THREE.Vector3(bioHalf + bioGap + 6.5, 5.5, -15.85), rot: 0 });
 
       // Left wall
+      const leftStart = -usable + 2;
       for (let i = 0; i < 5 && p.length < n; i++) {
-        p.push({ pos: new THREE.Vector3(-13.85, 5.4, -6 + i * step), rot: Math.PI / 2 });
+        p.push({ pos: new THREE.Vector3(-15.85, 5.5, leftStart + i * 5.8), rot: Math.PI / 2 });
       }
       // Right wall
       for (let i = 0; i < 5 && p.length < n; i++) {
-        p.push({ pos: new THREE.Vector3(13.85, 5.4, 6 - i * step), rot: -Math.PI / 2 });
+        p.push({ pos: new THREE.Vector3(15.85, 5.5, usable - 2 - i * 5.8), rot: -Math.PI / 2 });
       }
       return p.slice(0, n);
     }
@@ -401,13 +332,13 @@ Works are held in private collections worldwide and have been exhibited across t
       const t = performance.now();
       const d = (t - prevTime) / 1000;
       if (document.getElementById("blocker").style.display === "none") {
-        velocity.x -= velocity.x * 5 * d;
-        velocity.z -= velocity.z * 5 * d;
+        velocity.x -= velocity.x * 4.8 * d;
+        velocity.z -= velocity.z * 4.8 * d;
         direction.z = Number(moveForward) - Number(moveBackward);
         direction.x = Number(moveRight) - Number(moveLeft);
         direction.normalize();
-        if (moveForward || moveBackward) velocity.z -= direction.z * 16 * d;
-        if (moveLeft || moveRight) velocity.x -= direction.x * 16 * d;
+        if (moveForward || moveBackward) velocity.z -= direction.z * 15 * d;
+        if (moveLeft || moveRight) velocity.x -= direction.x * 15 * d;
         controls.moveRight(-velocity.x * d);
         controls.moveForward(-velocity.z * d);
       }
