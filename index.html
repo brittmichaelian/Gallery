@@ -17,7 +17,7 @@
   </style>
 </head>
 <body>
-  <div id="info">Drag to look · Buttons or WASD to move · Walk through the door</div>
+  <div id="info">Drag to look · Buttons or WASD to move · Walk through the doorway</div>
   <div id="blocker">
     <div id="instructions">
       <h1>Britt Michaelian Art Gallery</h1>
@@ -72,14 +72,14 @@
         oscillator = audioCtx.createOscillator();
         gainNode = audioCtx.createGain();
         oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(528, audioCtx.currentTime); // 528 Hz
+        oscillator.frequency.setValueAtTime(528, audioCtx.currentTime);
         gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 2); // gentle fade-in
+        gainNode.gain.linearRampToValueAtTime(0.07, audioCtx.currentTime + 2.5);
         oscillator.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         oscillator.start();
         soundStarted = true;
-      } catch (e) { console.log("Audio not available"); }
+      } catch (e) {}
     }
 
     function createOakFloorTexture() {
@@ -95,9 +95,7 @@
         ctx.fillRect(0, y, 1024, 70);
         ctx.strokeStyle = "rgba(170,150,120,0.2)";
         ctx.beginPath();
-        for (let x = 0; x <= 1024; x += 6) {
-          ctx.lineTo(x, y + 20 + Math.sin(x * 0.04 + i) * 3);
-        }
+        for (let x = 0; x <= 1024; x += 6) ctx.lineTo(x, y + 20 + Math.sin(x * 0.04 + i) * 3);
         ctx.stroke();
         ctx.strokeStyle = "rgba(150,130,100,0.4)";
         ctx.beginPath();
@@ -114,10 +112,10 @@
     function init() {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xc8c4bc);
-      scene.fog = new THREE.Fog(0xc8c4bc, 35, 75);
+      scene.fog = new THREE.Fog(0xc8c4bc, 40, 85);
 
-      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 5.0, 20);
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 5.0, 26); // Start outside
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -126,119 +124,153 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       document.body.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.42));
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xd0ccc4, 0.28));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd0ccc4, 0.25));
 
-      const key = new THREE.DirectionalLight(0xfff8f2, 0.6);
-      key.position.set(6, 18, 12);
+      const key = new THREE.DirectionalLight(0xfff8f2, 0.55);
+      key.position.set(5, 18, 14);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       scene.add(key);
 
       // Street & sidewalk
-      const street = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), new THREE.MeshStandardMaterial({ color: 0x7a7670, roughness: 0.92 }));
+      const street = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), new THREE.MeshStandardMaterial({ color: 0x7a7670, roughness: 0.92 }));
       street.rotation.x = -Math.PI / 2;
-      street.position.set(0, 0, 26);
+      street.position.set(0, 0, 32);
       scene.add(street);
 
-      const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(22, 5), new THREE.MeshStandardMaterial({ color: 0xc0bcb4, roughness: 0.88 }));
+      const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(24, 6), new THREE.MeshStandardMaterial({ color: 0xc0bcb4, roughness: 0.88 }));
       sidewalk.rotation.x = -Math.PI / 2;
-      sidewalk.position.set(0, 0.01, 15.5);
+      sidewalk.position.set(0, 0.01, 18);
       scene.add(sidewalk);
 
-      // Gallery floor
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: createOakFloorTexture(), roughness: 0.68 }));
+      // Continuous oak floor (street to interior)
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshStandardMaterial({ map: createOakFloorTexture(), roughness: 0.68 }));
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Facade & door
-      const facade = new THREE.Mesh(new THREE.BoxGeometry(20, 11, 0.8), new THREE.MeshStandardMaterial({ color: 0xf4f2ef, roughness: 0.7 }));
-      facade.position.set(0, 5.5, 13.8);
+      // Exterior facade
+      const facade = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 0.6), new THREE.MeshStandardMaterial({ color: 0xf4f2ef, roughness: 0.7 }));
+      facade.position.set(0, 6, 15.5);
       scene.add(facade);
 
-      const door = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 6.8), new THREE.MeshPhysicalMaterial({ color: 0x99bbff, transparent: true, opacity: 0.22, roughness: 0.04 }));
-      door.position.set(0, 3.5, 13.5);
-      scene.add(door);
+      // Doorway opening (no solid door — walk through)
+      const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 8, 0.5), new THREE.MeshStandardMaterial({ color: 0x333 }));
+      doorFrameLeft.position.set(-1.6, 4, 15.2);
+      scene.add(doorFrameLeft);
+      const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 8, 0.5), new THREE.MeshStandardMaterial({ color: 0x333 }));
+      doorFrameRight.position.set(1.6, 4, 15.2);
+      scene.add(doorFrameRight);
+      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.4, 0.5), new THREE.MeshStandardMaterial({ color: 0x333 }));
+      doorFrameTop.position.set(0, 8, 15.2);
+      scene.add(doorFrameTop);
 
-      // Sign
+      // Gallery name above doorway
       const signCanvas = document.createElement("canvas");
-      signCanvas.width = 1024; signCanvas.height = 220;
+      signCanvas.width = 1024; signCanvas.height = 200;
       const sctx = signCanvas.getContext("2d");
       sctx.fillStyle = "#111";
-      sctx.fillRect(0, 0, 1024, 220);
+      sctx.fillRect(0, 0, 1024, 200);
       sctx.fillStyle = "#fff";
-      sctx.font = "bold 58px Helvetica Neue, Arial";
+      sctx.font = "bold 52px Helvetica Neue, Arial";
       sctx.textAlign = "center";
-      sctx.fillText("BRITT MICHAELIAN", 512, 90);
-      sctx.font = "32px Helvetica Neue, Arial";
-      sctx.fillText("ART GALLERY", 512, 150);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) }));
-      sign.position.set(0, 9.2, 13.4);
+      sctx.fillText("BRITT MICHAELIAN", 512, 80);
+      sctx.font = "30px Helvetica Neue, Arial";
+      sctx.fillText("ART GALLERY", 512, 140);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) }));
+      sign.position.set(0, 9.8, 15.1);
       scene.add(sign);
 
-      // Interior walls
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.76 });
-      const h = 11;
-      const half = 17;
+      // Short hallway walls
+      const hallWallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.75 });
+      const hallLeft = new THREE.Mesh(new THREE.PlaneGeometry(10, 11), hallWallMat);
+      hallLeft.position.set(-2.2, 5.5, 10);
+      hallLeft.rotation.y = Math.PI / 2;
+      scene.add(hallLeft);
+      const hallRight = new THREE.Mesh(new THREE.PlaneGeometry(10, 11), hallWallMat);
+      hallRight.position.set(2.2, 5.5, 10);
+      hallRight.rotation.y = -Math.PI / 2;
+      scene.add(hallRight);
 
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(34, h), wallMat);
+      // Larger main gallery walls
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf9f7, roughness: 0.76 });
+      const h = 12;
+      const half = 22;
+
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(44, h), wallMat);
       back.position.set(0, h/2, -half);
       back.receiveShadow = true;
       scene.add(back);
 
-      const left = new THREE.Mesh(new THREE.PlaneGeometry(34, h), wallMat);
+      const left = new THREE.Mesh(new THREE.PlaneGeometry(44, h), wallMat);
       left.position.set(-half, h/2, 0);
       left.rotation.y = Math.PI / 2;
       left.receiveShadow = true;
       scene.add(left);
 
-      const right = new THREE.Mesh(new THREE.PlaneGeometry(34, h), wallMat);
+      const right = new THREE.Mesh(new THREE.PlaneGeometry(44, h), wallMat);
       right.position.set(half, h/2, 0);
       right.rotation.y = -Math.PI / 2;
       right.receiveShadow = true;
       scene.add(right);
 
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshStandardMaterial({ color: 0xf6f5f3, roughness: 0.9 }));
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshStandardMaterial({ color: 0xf6f5f3, roughness: 0.9 }));
       ceiling.rotation.x = Math.PI / 2;
       ceiling.position.y = h;
       scene.add(ceiling);
 
-      // Bio (left wall, clear)
+      // Bio wall — at the end of the hallway, facing the entrance
       const bioCanvas = document.createElement("canvas");
-      bioCanvas.width = 1024; bioCanvas.height = 1400;
+      bioCanvas.width = 1024; bioCanvas.height = 1600;
       const bctx = bioCanvas.getContext("2d");
       bctx.fillStyle = "#faf9f7";
-      bctx.fillRect(0, 0, 1024, 1400);
-      bctx.fillStyle = "#2a2a2a";
-      bctx.font = "26px Helvetica Neue, Arial";
+      bctx.fillRect(0, 0, 1024, 1600);
+      bctx.fillStyle = "#1a1a1a";
+      bctx.font = "bold 48px Helvetica Neue, Arial";
+      bctx.textAlign = "center";
+      bctx.fillText("BRITT MICHAELIAN", 512, 90);
+      bctx.font = "28px Helvetica Neue, Arial";
+      bctx.fillText("Frequency Artist + Reiki Master", 512, 150);
+
+      bctx.font = "24px Helvetica Neue, Arial";
       bctx.textAlign = "left";
       const bioText = `Newport Beach artist Britt Michaelian creates contemporary circle paintings that function as contemplative anchors in private residences, corporate offices, hospitality spaces, and wellness environments. Inspired by Jungian psychology, the circle is treated as a representation of wholeness. Collectors report that the works serve as visual instruments for regulating attention during stress, returning the viewer to measured calm and presence so that each person can more readily access a sense of integration. The paintings are conceived for spaces where design and atmosphere are considered integral to daily life.
 
 Each work is accompanied by a guided meditation that extends the practice of attention beyond the wall. The studio process incorporates 528 Hz tuning forks, powdered mineral pigments, and Reiki. A Usui and Karuna Ki Reiki Master, Michaelian holds a BFA from the School of the Art Institute of Chicago and master’s degrees in Art Therapy and Marriage and Family Therapy. She previously worked as an expressive arts therapist with pediatric, oncology, and heart-transplant patients, experience that informs the emotional precision of the paintings.
 
 Works are held in private collections worldwide and have been exhibited across the United States, including at the Museum of Contemporary Art Santa Barbara. Michaelian founded Healing House, an annual art and wellness gathering organized around her 7 Daily Healing Practices, a framework for personal creativity, empowerment, and restoration. The gatherings and the work have been covered in Whitehot Magazine of Contemporary Art, Modern Luxury, LA Times, MSN, and more.`;
-      let yPos = 70;
+
+      let yPos = 220;
       bioText.split("\n").forEach(line => {
         const words = line.split(" ");
         let current = "";
         words.forEach(word => {
           const test = current + word + " ";
-          if (bctx.measureText(test).width > 920) {
-            bctx.fillText(current, 48, yPos);
-            yPos += 34;
+          if (bctx.measureText(test).width > 900) {
+            bctx.fillText(current, 60, yPos);
+            yPos += 32;
             current = word + " ";
           } else current = test;
         });
-        bctx.fillText(current, 48, yPos);
-        yPos += 46;
+        bctx.fillText(current, 60, yPos);
+        yPos += 44;
       });
-      const bioPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas) }));
-      bioPlane.position.set(-half + 0.3, 5.6, 5);
-      bioPlane.rotation.y = Math.PI / 2;
+
+      bctx.textAlign = "center";
+      bctx.font = "italic 26px Helvetica Neue, Arial";
+      bctx.fillText("When we heal ourselves, we heal the world.", 512, yPos + 40);
+      bctx.fillText("Welcome to your healing journey.", 512, yPos + 80);
+
+      const bioPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(9, 13),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bioCanvas) })
+      );
+      bioPlane.position.set(0, 6.2, 4.8); // Visible at the end of the hallway
+      bioPlane.rotation.y = Math.PI;
       scene.add(bioPlane);
 
-      // Timeline (right wall, clear)
+      // Timeline on far right wall (clear of art)
       const tCanvas = document.createElement("canvas");
       tCanvas.width = 1024; tCanvas.height = 1400;
       const tctx = tCanvas.getContext("2d");
@@ -249,16 +281,16 @@ Works are held in private collections worldwide and have been exhibited across t
       tctx.textAlign = "left";
       const timeline = ["1973  Born", "", "Education", "University of Southern California", "Otis College of Art & Design", "School of the Art Institute of Chicago, BFA", "Notre Dame de Namur University", "MA Art Therapy & Marriage and Family Therapy", "", "Hospital Work", "Expressive Arts Therapist", "California Pacific Medical Center", "Pediatric, oncology & heart-transplant units", "", "Selected Exhibitions", "Museum of Contemporary Art Santa Barbara", "Healing House series", "SCAPE Gallery", "Manhattan Arts International", "And others across the U.S."];
       timeline.forEach((line, i) => tctx.fillText(line, 48, 75 + i * 42));
-      const timelinePlane = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 10.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tCanvas) }));
-      timelinePlane.position.set(half - 0.3, 5.6, -9);
+      const timelinePlane = new THREE.Mesh(new THREE.PlaneGeometry(8, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tCanvas) }));
+      timelinePlane.position.set(half - 0.35, 6, -12);
       timelinePlane.rotation.y = -Math.PI / 2;
       scene.add(timelinePlane);
 
-      // Artworks
+      // Artworks — more spaced out
       const loader = new THREE.TextureLoader();
       const positions = generatePositions(artworks.length);
       artworks.forEach((art, i) => {
-        const scale = 0.07;
+        const scale = 0.068;
         const geo = new THREE.PlaneGeometry(art.w * scale, art.h * scale);
         loader.load(art.url, tex => {
           const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
@@ -336,10 +368,13 @@ Works are held in private collections worldwide and have been exhibited across t
 
     function generatePositions(n) {
       const p = [];
-      const step = 7.5;
-      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(-8.5 + i * step, 5.3, -16.6), rot: 0 });
-      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(-16.6, 5.3, -3 + i * step), rot: Math.PI / 2 });
-      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(16.6, 5.3, 3 - i * step), rot: -Math.PI / 2 });
+      const step = 9.2; // more space between pieces
+      // Back wall
+      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(-10 + i * step, 5.4, -21.5), rot: 0 });
+      // Left wall
+      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(-21.5, 5.4, -5 + i * step), rot: Math.PI / 2 });
+      // Right wall
+      for (let i = 0; i < 4 && p.length < n; i++) p.push({ pos: new THREE.Vector3(21.5, 5.4, 5 - i * step), rot: -Math.PI / 2 });
       return p.slice(0, n);
     }
 
@@ -357,8 +392,8 @@ Works are held in private collections worldwide and have been exhibited across t
         direction.z = Number(moveForward) - Number(moveBackward);
         direction.x = Number(moveRight) - Number(moveLeft);
         direction.normalize();
-        if (moveForward || moveBackward) velocity.z -= direction.z * 18 * d;
-        if (moveLeft || moveRight) velocity.x -= direction.x * 18 * d;
+        if (moveForward || moveBackward) velocity.z -= direction.z * 17 * d;
+        if (moveLeft || moveRight) velocity.x -= direction.x * 17 * d;
         controls.moveRight(-velocity.x * d);
         controls.moveForward(-velocity.z * d);
       }
